@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARSIP SAINTEK</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b}
+.sidebar{
+ position:fixed;width:245px;height:100vh;background:#123b68;
+ color:white;padding:25px 17px;left:0;top:0
+}
+.brand{font-size:22px;font-weight:bold;margin:8px 10px}
+.brand small{display:block;font-size:11px;margin-top:7px;color:#cbd5e1}
+.menu{margin-top:40px}
+.menu button{
+ display:block;width:100%;padding:14px;margin:7px 0;
+ border:0;border-radius:8px;background:transparent;
+ color:white;text-align:left;cursor:pointer;font-size:14px
+}
+.menu button:hover,.menu button.active{background:#28619a}
+.main{margin-left:245px;padding:28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:10px}
+.topbar h2{font-size:23px}
+.topbar p{font-size:13px;color:#64748b;margin-top:5px}
+.user{background:white;padding:12px 16px;border-radius:9px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:17px;margin-bottom:25px}
+.stat{background:white;padding:22px;border-radius:12px;box-shadow:0 2px 8px #00000008}
+.stat p{color:#64748b;font-size:13px}
+.stat h2{font-size:29px;margin-top:12px;color:#123b68}
+.panel{background:white;border-radius:12px;padding:22px;margin-bottom:20px}
+.panel h3{margin-bottom:18px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+input,select,textarea{
+ padding:11px;border:1px solid #cbd5e1;border-radius:7px;
+ font-size:13px;width:100%;background:white
+}
+.search{max-width:320px}
+.btn{
+ border:0;padding:11px 16px;border-radius:7px;
+ background:#123b68;color:white;cursor:pointer;font-size:13px
+}
+.btn:hover{opacity:.85}
+.btn.green{background:#15803d}
+.btn.gray{background:#64748b}
+.btn.red{background:#dc2626}
+table{width:100%;border-collapse:collapse;min-width:750px}
+th,td{padding:13px 10px;text-align:left;border-bottom:1px solid #e2e8f0;font-size:12px}
+th{background:#f1f5f9;color:#475569}
+.table-wrap{overflow-x:auto}
+.tag{padding:5px 9px;border-radius:15px;background:#dbeafe;color:#1d4ed8;font-size:11px}
+.empty{text-align:center;padding:25px;color:#64748b}
+.page{display:none}
+.page.active{display:block}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
+.field.full{grid-column:1/-1}
+.modal{
+ display:none;position:fixed;inset:0;background:#0008;
+ justify-content:center;align-items:center;padding:15px;z-index:5
+}
+.modal.show{display:flex}
+.modal-box{background:white;padding:25px;border-radius:12px;width:600px;max-width:100%;max-height:90vh;overflow:auto}
+.modal-box h3{margin-bottom:20px}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.notice{font-size:13px;color:#64748b;line-height:1.7}
+@media(max-width:750px){
+ .sidebar{position:relative;width:100%;height:auto}
+ .menu{display:grid;grid-template-columns:1fr 1fr;margin-top:15px}
+ .main{margin-left:0;padding:15px}
+ .stats{grid-template-columns:1fr}
+ .topbar{align-items:flex-start}
+ .form-grid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+ <div class="brand">
+  ARSIP SAINTEK
+  <small>FAKULTAS SAINS DAN TEKNOLOGI</small>
+ </div>
+
+ <div class="menu">
+  <button class="active" onclick="showPage('dashboard',this)">▦ Dashboard</button>
+  <button onclick="showPage('masuk',this)">✉ Surat Masuk</button>
+  <button onclick="showPage('keluar',this)">➤ Surat Keluar</button>
+  <button onclick="showPage('laporan',this)">▤ Laporan Arsip</button>
+ </div>
+</aside>
+
+<main class="main">
+
+ <div class="topbar">
+  <div>
+   <h2 id="pageTitle">Dashboard</h2>
+   <p>Sistem Informasi Pengarsipan Surat</p>
+  </div>
+  <div class="user">Administrator Arsip</div>
+ </div>
+
+ <!-- DASHBOARD -->
+ <section class="page active" id="dashboard">
+  <div class="stats">
+   <div class="stat">
+    <p>Total Semua Surat</p>
+    <h2 id="total">0</h2>
+   </div>
+   <div class="stat">
+    <p>Surat Masuk</p>
+    <h2 id="totalMasuk">0</h2>
+   </div>
+   <div class="stat">
+    <p>Surat Keluar</p>
+    <h2 id="totalKeluar">0</h2>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h3>Selamat Datang di ARSIP SAINTEK</h3>
+   <p class="notice">
+    Aplikasi ini digunakan untuk membantu pengelolaan,
+    pencatatan, penyimpanan, pencarian, dan pelaporan
+    surat masuk serta surat keluar di Fakultas Sains dan Teknologi.
+   </p>
+  </div>
+
+  <div class="panel">
+   <h3>Arsip Surat Terbaru</h3>
+   <div class="table-wrap">
+    <table>
+     <thead>
+      <tr><th>No</th><th>Nomor Surat</th><th>Perihal</th><th>Jenis</th><th>Tanggal</th></tr>
+     </thead>
+     <tbody id="recent"></tbody>
+    </table>
+   </div>
+  </div>
+ </section>
+
+ <!-- SURAT MASUK -->
+ <section class="page" id="masuk">
+  <div class="panel">
+   <h3>Data Surat Masuk</h3>
+   <div class="actions">
+    <button class="btn" onclick="openModal('Masuk')">+ Tambah Surat Masuk</button>
+    <input class="search" id="searchMasuk" placeholder="Cari surat masuk..." oninput="render()">
+   </div>
+   <div class="table-wrap">
+    <table>
+     <thead>
+      <tr><th>No</th><th>Nomor Surat</th><th>Pengirim</th><th>Perihal</th><th>Tanggal</th><th>Aksi</th></tr>
+     </thead>
+     <tbody id="tableMasuk"></tbody>
+    </table>
+   </div>
+  </div>
+ </section>
+
+ <!-- SURAT KELUAR -->
+ <section class="page" id="keluar">
+  <div class="panel">
+   <h3>Data Surat Keluar</h3>
+   <div class="actions">
+    <button class="btn" onclick="openModal('Keluar')">+ Tambah Surat Keluar</button>
+    <input class="search" id="searchKeluar" placeholder="Cari surat keluar..." oninput="render()">
+   </div>
+   <div class="table-wrap">
+    <table>
+     <thead>
+      <tr><th>No</th><th>Nomor Surat</th><th>Tujuan</th><th>Perihal</th><th>Tanggal</th><th>Aksi</th></tr>
+     </thead>
+     <tbody id="tableKeluar"></tbody>
+    </table>
+   </div>
+  </div>
+ </section>
+
+ <!-- LAPORAN -->
+ <section class="page" id="laporan">
+  <div class="panel">
+   <h3>Laporan Data Arsip Surat</h3>
+   <div class="actions">
+    <input class="search" id="searchLaporan" placeholder="Cari semua arsip..." oninput="render()">
+    <button class="btn green" onclick="exportCSV()">↓ Ekspor Excel (CSV)</button>
+    <button class="btn gray" onclick="window.print()">Cetak Laporan</button>
+   </div>
+   <div class="table-wrap">
+    <table>
+     <thead>
+      <tr><th>No</th><th>Nomor Surat</th><th>Jenis</th><th>Pengirim/Tujuan</th><th>Perihal</th><th>Tanggal</th></tr>
+     </thead>
+     <tbody id="tableLaporan"></tbody>
+    </table>
+   </div>
+  </div>
+ </section>
+
+ <p class="notice" style="text-align:center;margin-top:25px">
+  © 2026 ARSIP SAINTEK | Fakultas Sains dan Teknologi
+ </p>
+</main>
+
+<!-- FORM TAMBAH / EDIT -->
+<div class="modal" id="modal">
+ <div class="modal-box">
+  <h3 id="modalTitle">Tambah Surat</h3>
+
+  <form id="formSurat">
+   <input type="hidden" id="editId">
+
+   <div class="form-grid">
+    <div class="field">
+     <label>Jenis Surat</label>
+     <select id="jenis" required>
+      <option value="Masuk">Surat Masuk</option>
+      <option value="Keluar">Surat Keluar</option>
+     </select>
+    </div>
+
+    <div class="field">
+     <label>Nomor Surat</label>
+     <input id="nomor" placeholder="Contoh: 001/SAINTEK/2026" required>
+    </div>
+
+    <div class="field">
+     <label>Tanggal Surat</label>
+     <input type="date" id="tanggal" required>
+    </div>
+
+    <div class="field">
+     <label>Pengirim / Tujuan</label>
+     <input id="pihak" placeholder="Nama instansi atau pihak" required>
+    </div>
+
+    <div class="field full">
+     <label>Perihal Surat</label>
+     <input id="perihal" placeholder="Masukkan perihal surat" required>
+    </div>
+
+    <div class="field full">
+     <label>Keterangan</label>
+     <textarea id="keterangan" rows="3" placeholder="Keterangan tambahan"></textarea>
+    </div>
+   </div>
+
+   <div class="modal-actions">
+    <button type="button" class="btn gray" onclick="closeModal()">Batal</button>
+    <button type="submit" class="btn green">Simpan Surat</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<script>
+// DATABASE LOKAL BROWSER
+let arsip = JSON.parse(localStorage.getItem("arsipSaintek")) || [];
+
+function save(){
+ localStorage.setItem("arsipSaintek",JSON.stringify(arsip));
+ render();
+}
+
+function esc(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function showPage(page,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(page).classList.add("active");
+
+ document.querySelectorAll(".menu button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+
+ const titles={
+  dashboard:"Dashboard",
+  masuk:"Surat Masuk",
+  keluar:"Surat Keluar",
+  laporan:"Laporan Arsip"
+ };
+ document.getElementById("pageTitle").textContent=titles[page];
+ render();
+}
+
+function openModal(jenis){
+ document.getElementById("formSurat").reset();
+ document.getElementById("editId").value="";
+ document.getElementById("jenis").value=jenis;
+ document.getElementById("tanggal").value=new Date().toISOString().slice(0,10);
+ document.getElementById("modalTitle").textContent="Tambah Surat "+jenis;
+ document.getElementById("modal").classList.add("show");
+}
+
+function closeModal(){
+ document.getElementById("modal").classList.remove("show");
+}
+
+document.getElementById("formSurat").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ const id=document.getElementById("editId").value;
+
+ const data={
+  id:id || Date.now().toString(),
+  jenis:document.getElementById("jenis").value,
+  nomor:document.getElementById("nomor").value.trim(),
+  tanggal:document.getElementById("tanggal").value,
+  pihak:document.getElementById("pihak").value.trim(),
+  perihal:document.getElementById("perihal").value.trim(),
+  keterangan:document.getElementById("keterangan").value.trim()
+ };
+
+ if(id){
+  const index=arsip.findIndex(a=>a.id===id);
+  if(index!==-1)arsip[index]=data;
+ }else{
+  arsip.push(data);
+ }
+
+ save();
+ closeModal();
+ alert("Data surat berhasil disimpan!");
+});
+
+function editSurat(id){
+ const a=arsip.find(x=>x.id===id);
+ if(!a)return;
+
+ document.getElementById("editId").value=a.id;
+ document.getElementById("jenis").value=a.jenis;
+ document.getElementById("nomor").value=a.nomor;
+ document.getElementById("tanggal").value=a.tanggal;
+ document.getElementById("pihak").value=a.pihak;
+ document.getElementById("perihal").value=a.perihal;
+ document.getElementById("keterangan").value=a.keterangan;
+
+ document.getElementById("modalTitle").textContent="Edit Data Surat";
+ document.getElementById("modal").classList.add("show");
+}
+
+function deleteSurat(id){
+ if(confirm("Yakin ingin menghapus data surat ini?")){
+  arsip=arsip.filter(a=>a.id!==id);
+  save();
+ }
+}
+
+function formatTanggal(t){
+ if(!t)return "-";
+ return new Date(t+"T00:00:00").toLocaleDateString("id-ID");
+}
+
+function render(){
+ const masuk=arsip.filter(a=>a.jenis==="Masuk");
+ const keluar=arsip.filter(a=>a.jenis==="Keluar");
+
+ document.getElementById("total").textContent=arsip.length;
+ document.getElementById("totalMasuk").textContent=masuk.length;
+ document.getElementById("totalKeluar").textContent=keluar.length;
+
+ const sorted=[...arsip].sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
+
+ function row(a,i,aksi=false){
+  return `<tr>
+   <td>${i+1}</td>
+   <td>${esc(a.nomor)}</td>
+   ${aksi?`<td>${esc(a.pihak)}</td>`:`<td><span class="tag">Surat ${esc(a.jenis)}</span></td><td>${esc(a.pihak)}</td>`}
+   ${aksi?"":""}
+   <td>${esc(a.perihal)}</td>
+   <td>${formatTanggal(a.tanggal)}</td>
+   ${aksi?`<td>
+    <button class="btn gray" onclick="editSurat('${esc(a.id)}')">Edit</button>
+    <button class="btn red" onclick="deleteSurat('${esc(a.id)}')">Hapus</button>
+   </td>`:""}
+  </tr>`;
+ }
+
+ const sm=sorted.filter(a=>a.jenis==="Masuk");
+ const sk=sorted.filter(a=>a.jenis==="Keluar");
+
+ const qM=(document.getElementById("searchMasuk")?.value||"").toLowerCase();
+ const qK=(document.getElementById("searchKeluar")?.value||"").toLowerCase();
+ const qL=(document.getElementById("searchLaporan")?.value||"").toLowerCase();
+
+ const match=(a,q)=>[a.nomor,a.pihak,a.perihal,a.tanggal].join(" ").toLowerCase().includes(q);
+
+ document.getElementById("tableMasuk").innerHTML=
+ sm.filter(a=>match(a,qM)).map((a,i)=>row(a,i,true)).join("") ||
+ '<tr><td colspan="6" class="empty">Belum ada surat masuk</td></tr>';
+
+ document.getElementById("tableKeluar").innerHTML=
+ sk.filter(a=>match(a,qK)).map((a,i)=>row(a,i,true)).join("") ||
+ '<tr><td colspan="6" class="empty">Belum ada surat keluar</td></tr>';
+
+ document.getElementById("tableLaporan").innerHTML=
+ sorted.filter(a=>match(a,qL)).map((a,i)=>row(a,i,false)).join("") ||
+ '<tr><td colspan="6" class="empty">Belum ada data arsip</td></tr>';
+
+ document.getElementById("recent").innerHTML=
+ sorted.slice(0,5).map((a,i)=>`
+ <tr>
+  <td>${i+1}</td>
+  <td>${esc(a.nomor)}</td>
+  <td>${esc(a.perihal)}</td>
+  <td><span class="tag">${esc(a.jenis)}</span></td>
+  <td>${formatTanggal(a.tanggal)}</td>
+ </tr>`).join("") ||
+ '<tr><td colspan="5" class="empty">Belum ada data surat</td></tr>';
+}
+
+// EKSPOR CSV AGAR BISA DIBUKA DI EXCEL
+function exportCSV(){
+ if(!arsip.length){
+  alert("Belum ada data untuk diekspor!");
+  return;
+ }
+
+ const headers=["Nomor Surat","Jenis","Pengirim/Tujuan","Perihal","Tanggal","Keterangan"];
+ const rows=arsip.map(a=>[
+  a.nomor,a.jenis,a.pihak,a.perihal,a.tanggal,a.keterangan
+ ]);
+
+ const csv=[headers,...rows].map(r=>
+  r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")
+ ).join("\n");
+
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;
+ link.download="Laporan-Arsip-Saintek.csv";
+ link.click();
+ URL.revokeObjectURL(url);
+}
+
+render();
+</script>
+
+</body>
+</html>
